@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      name: "garden-local-usage",
+      name: "forest-local-usage",
       configureServer(server) {
         server.middlewares.use(localUsage());
       },

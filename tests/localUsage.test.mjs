@@ -8,7 +8,7 @@ import { localUsage, cursorLogsRoot } from "../localUsage.ts";
 import { day } from "../src/model.ts";
 
 test("discovers default and configured logs and only returns daily totals", async (t) => {
-  const home = await mkdtemp(join(tmpdir(), "garden-test-"));
+  const home = await mkdtemp(join(tmpdir(), "forest-test-"));
   t.after(() => rm(home, { recursive: true, force: true }));
   const custom = join(home, "custom");
   const grokHome = join(home, "grok-custom");
@@ -19,9 +19,9 @@ test("discovers default and configured logs and only returns daily totals", asyn
   t.after(() => server.close());
   const origin = `http://127.0.0.1:${server.address().port}`;
   const request = (id, site = origin) =>
-    fetch(`${origin}/api/garden/usage/${id}`, {
+    fetch(`${origin}/api/forest/usage/${id}`, {
       method: "POST",
-      headers: { origin: site, "X-Garden-Sync": "1" },
+      headers: { origin: site, "X-Forest-Sync": "1" },
     });
   assert.equal((await request(12, "https://example.org")).status, 403);
   assert.deepEqual(await (await request(12)).json(), { row: null });
@@ -82,7 +82,7 @@ test("discovers default and configured logs and only returns daily totals", asyn
 });
 
 test("Cursor Grok structured logs sync without grok CLI sessions", async (t) => {
-  const home = await mkdtemp(join(tmpdir(), "garden-cursor-grok-"));
+  const home = await mkdtemp(join(tmpdir(), "forest-cursor-grok-"));
   t.after(() => rm(home, { recursive: true, force: true }));
   const logs = join(home, "Cursor", "logs", "20260101T000000");
   await mkdir(
@@ -113,9 +113,9 @@ test("Cursor Grok structured logs sync without grok CLI sessions", async (t) => 
   t.after(() => server.close());
   const origin = `http://127.0.0.1:${server.address().port}`;
   const { row } = await (
-    await fetch(`${origin}/api/garden/usage/14`, {
+    await fetch(`${origin}/api/forest/usage/14`, {
       method: "POST",
-      headers: { origin, "X-Garden-Sync": "1" },
+      headers: { origin, "X-Forest-Sync": "1" },
     })
   ).json();
   assert.equal(cursorLogsRoot(home, { APPDATA: home }), join(home, "Cursor", "logs"));

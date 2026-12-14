@@ -42,7 +42,8 @@ import {
   type Entry,
 } from "./model";
 
-const key = "bud-island-v1";
+const key = "bud-forest-v1";
+const legacyKey = "bud-island-v1";
 const spots = [
   [17, 73],
   [39, 71],
@@ -107,8 +108,16 @@ function DurationField({ entry }: { entry?: Entry }) {
 }
 function load(): ReturnType<typeof initial> {
   try {
+    let stored = localStorage.getItem(key);
+    if (stored == null) {
+      const legacy = localStorage.getItem(legacyKey);
+      if (legacy != null) {
+        stored = legacy;
+        localStorage.setItem(key, legacy);
+      }
+    }
     const saved: ReturnType<typeof initial> =
-      JSON.parse(localStorage.getItem(key) || "null") ?? initial();
+      JSON.parse(stored || "null") ?? initial();
     saved.paused ??= [];
     saved.grafts = saved.grafts.map((id) =>
       typeof id === "number"
@@ -120,9 +129,9 @@ function load(): ReturnType<typeof initial> {
     return initial();
   }
 }
-type Screen = "home" | "garden" | "species";
+type Screen = "home" | "forest" | "species";
 
-export default function Garden() {
+export default function Forest() {
   const [menu, toggleMenu] = useState(false);
   const [screen, go] = useState<Screen>("home");
   const [data, update] = useState(load);
@@ -155,9 +164,9 @@ export default function Garden() {
       let found = false;
       let text = "本机服务不可用，请使用本地开发或预览地址";
       try {
-        const response = await fetch(`/api/garden/usage/${id}`, {
+        const response = await fetch(`/api/forest/usage/${id}`, {
           method: "POST",
-          headers: { "X-Garden-Sync": "1" },
+          headers: { "X-Forest-Sync": "1" },
           signal,
         });
         if (response.ok) {
@@ -198,12 +207,12 @@ export default function Garden() {
   }
   function pick(view: Screen) {
     toggleMenu(false);
-    if (view === "garden") visit("");
+    if (view === "forest") visit("");
     go(view);
   }
   const tabs: { id: Screen; label: string; icon: typeof Leaf }[] = [
     { id: "home", label: "首页", icon: Sprout },
-    { id: "garden", label: "我的森林", icon: Leaf },
+    { id: "forest", label: "我的森林", icon: Leaf },
     { id: "species", label: "树种图鉴", icon: BookOpen },
   ];
   const [modal, open] = useState("");
@@ -233,16 +242,16 @@ export default function Garden() {
     else dialog.current?.close();
   }, [modal]);
   const { entries, dew, budget } = data;
-  const garden = dailyTrees(entries, selected);
-  const current = [...garden.values()];
+  const daily = dailyTrees(entries, selected);
+  const current = [...daily.values()];
   const todayRows = past ? [...dailyTrees(entries, today).values()] : current;
   const monthly = entries.filter((e) =>
     e.date.startsWith(selected.slice(0, 7)),
   );
   const bill = sum(monthly, "cost");
-  const trees = [...garden.keys()];
+  const trees = [...daily.keys()];
   const collected = new Set(entries.map((e) => e.id));
-  const record = (i: number) => garden.get(i);
+  const record = (i: number) => daily.get(i);
   const stats = names.map((_, i) => growth(record(i)));
   const species = names.map((_, i) => speciesGrowth(entries, i));
   const existing = record(id);
@@ -328,8 +337,8 @@ export default function Garden() {
         className={
           screen === "species"
             ? "home-head home-head--catalog"
-            : screen === "garden"
-              ? "home-head home-head--garden"
+            : screen === "forest"
+              ? "home-head home-head--forest"
               : "home-head"
         }
       >
@@ -401,7 +410,7 @@ export default function Garden() {
               长成一片<em>森林</em>。
             </h1>
             <p>
-              每日花园看今天的树；树种图鉴里，
+              每日森林看今天的树；树种图鉴里，
               <br />
               同一种 AI 会随很多天的到访慢慢长成古树。
             </p>
@@ -409,13 +418,13 @@ export default function Garden() {
           <button
             className="seedlight"
             aria-label="进入我的森林"
-            onClick={() => pick("garden")}
+            onClick={() => pick("forest")}
           >
             <Seedling />
           </button>
           <div className="intro-foot">
             <div className="intro-actions">
-              <button type="button" onClick={() => pick("garden")}>
+              <button type="button" onClick={() => pick("forest")}>
                 <Sprout />
                 进入森林
               </button>
@@ -434,14 +443,14 @@ export default function Garden() {
       </section>
       )}
       {screen === "species" && (
-      <main id="species-grove" className="species-grove app-panel wrap">
+      <main id="species-forest" className="species-forest app-panel wrap">
         <header>
           <h2>
             <BookOpen />
             树种图鉴 · {collected.size}/{names.length}
           </h2>
           <p>
-            与每日花园分开：这里按<strong>历史所有天数</strong>
+            与每日森林分开：这里按<strong>历史所有天数</strong>
             累积成长，常用的一种 AI 大约数十天从种苗到古树；单日用量再大也只贡献一天份额。
           </p>
         </header>
@@ -471,10 +480,10 @@ export default function Garden() {
         </div>
       </main>
       )}
-      {screen === "garden" && (
-      <main id="daily-garden" className="app-panel">
+      {screen === "forest" && (
+      <main id="daily-forest" className="app-panel">
         {error && <p role="alert">浏览器无法保存，刷新后记录可能丢失。</p>}
-        <section className="scene" aria-label="互动花园">
+        <section className="scene" aria-label="互动森林">
           <Woodland />
           <div className="world">
             {visible.map((i, k) => {
@@ -523,7 +532,7 @@ export default function Garden() {
           </div>
           {data.demo && (
             <button className="demo" onClick={() => open("start")}>
-              示例花园 · 开始种植 <ChevronRight />
+              示例森林 · 开始种植 <ChevronRight />
             </button>
           )}
           {pages > 1 && (
@@ -560,7 +569,7 @@ export default function Garden() {
               <ChevronLeft />
             </button>
             <input
-              aria-label="花园日期"
+              aria-label="森林日期"
               type="date"
               value={selected}
               max={today}
@@ -683,7 +692,7 @@ export default function Garden() {
                 自动浇水
               </h2>
               <p>
-                个人花园自动识别本机日志目录，打开时立即同步，之后每分钟更新。刷新后自动恢复。
+                个人森林自动识别本机日志目录，打开时立即同步，之后每分钟更新。刷新后自动恢复。
               </p>
               <p>
                 在本机解析
@@ -696,7 +705,7 @@ export default function Garden() {
               </p>
               {data.demo ? (
                 <button className="primary" onClick={() => open("start")}>
-                  先退出示例花园
+                  先退出示例森林
                 </button>
               ) : (
                 sources.map((source) => (
@@ -745,7 +754,7 @@ export default function Garden() {
           )}
           {modal === "start" && (
             <>
-              <h2>开始自己的花园</h2>
+              <h2>开始自己的森林</h2>
               <p>
                 清空示例及其中新增的记录，自动统计本机 Claude Code、Codex 与
                 Grok Build 的今日用量。仅保存汇总，可在自动浇水中暂停。
@@ -828,7 +837,7 @@ export default function Garden() {
               <p>
                 {trees.includes(id)
                   ? `${today} · 今日 ${stats[id].stage} · ${stats[id].points.toFixed(1)} 成长值`
-                  : "新种子 · 首次浇水后加入花园"}
+                  : "新种子 · 首次浇水后加入森林"}
               </p>
               {collected.has(id) && (
                 <p className="sync-hint">
@@ -981,7 +990,7 @@ export default function Garden() {
                         );
                       }}
                     >
-                      查看当天花园 <ChevronRight />
+                      查看当天森林 <ChevronRight />
                     </button>
                   </div>
                 ))}
@@ -1013,7 +1022,7 @@ export default function Garden() {
           )}
           {modal === "settings" && (
             <>
-              <h2>花园设置</h2>
+              <h2>森林设置</h2>
               <button className="done" onClick={() => open("sync")}>
                 <Droplet />
                 自动浇水
@@ -1045,7 +1054,7 @@ export default function Garden() {
                 <button className="primary">保存设置</button>
               </form>
               {data.demo && (
-                <button onClick={() => open("start")}>退出示例花园</button>
+                <button onClick={() => open("start")}>退出示例森林</button>
               )}
             </>
           )}

@@ -184,7 +184,7 @@ function stageFromPoints(
   };
 }
 
-/** 今日花园：仅由当天用量决定阶段（对数压缩，避免单日暴高）。 */
+/** 今日森林：仅由当天用量决定阶段（对数压缩，避免单日暴高）。 */
 export function growth(e?: Entry): GrowthStats {
   const points = e
     ? Math.log2(1 + e.count) +
@@ -256,7 +256,7 @@ export function initial() {
           cost: [2.4, 1.2, 0.5, 0][id],
           note: i
             ? ""
-            : ["整理本周读书笔记", "写完了花园的第一版方案", "", ""][id],
+            : ["整理本周读书笔记", "写完了森林的第一版方案", "", ""][id],
         });
     });
   return {

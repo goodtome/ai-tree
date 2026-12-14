@@ -155,7 +155,7 @@ export function localUsage(
     }),
   );
   return async (req, res, next) => {
-    const route = /^\/api\/garden\/usage\/(\d+)$/.exec(req.url ?? "");
+    const route = /^\/api\/forest\/usage\/(\d+)$/.exec(req.url ?? "");
     if (!route) return next();
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Content-Type", "application/json");
@@ -168,7 +168,7 @@ export function localUsage(
       ) ||
       req.method !== "POST" ||
       req.headers.origin !== `http://${host}` ||
-      req.headers["x-garden-sync"] !== "1"
+      req.headers["x-forest-sync"] !== "1"
     ) {
       res.statusCode = 403;
       return res.end("{}");

@@ -514,25 +514,25 @@ select {
   border-top: 1px solid #dee6da;
   padding-top: 10px;
 }
-.species-grove {
+.species-forest {
   margin: 0 auto;
   padding: 20px 0 48px;
   overflow: visible;
 }
-.species-grove header h2 {
+.species-forest header h2 {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 0 0 8px;
   font-size: 1.35rem;
 }
-.species-grove header p {
+.species-forest header p {
   margin: 0 0 20px;
   color: #4f6354;
   max-width: 52em;
   line-height: 1.55;
 }
-.species-grove header strong {
+.species-forest header strong {
   font-weight: 600;
 }
 .species-grid {
